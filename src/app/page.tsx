@@ -3,11 +3,11 @@ import {
   ArrowRight, ArrowUpRight, Zap, Wallet, RotateCcw, Activity, ShieldCheck, MessageCircle, Plus, Link2, ListChecks, Sparkles,
 } from "lucide-react";
 import { db, services } from "@/db";
-import { getUser } from "@/lib/auth";
 import { naira } from "@/lib/format";
 import { ButtonLink, Eyebrow, Logo, PlatformMark } from "@/components/ui";
 
-export const dynamic = "force-dynamic";
+// Static page, re-rendered at most every 5 minutes so prices stay fresh.
+export const revalidate = 300;
 
 async function startingPrices() {
   try {
@@ -48,7 +48,7 @@ const faqs = [
 ];
 
 export default async function Home() {
-  const [user, prices] = await Promise.all([getUser(), startingPrices()]);
+  const prices = await startingPrices();
 
   return (
     <div className="relative overflow-x-clip">
@@ -66,14 +66,8 @@ export default async function Home() {
           <a href="#faq" className="transition hover:text-cream">FAQ</a>
         </nav>
         <div className="flex items-center gap-2">
-          {user ? (
-            <ButtonLink href="/dashboard" size="sm">Dashboard <ArrowRight className="h-4 w-4" /></ButtonLink>
-          ) : (
-            <>
-              <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
-              <ButtonLink href="/register" size="sm">Get started</ButtonLink>
-            </>
-          )}
+          <ButtonLink href="/login" variant="ghost" size="sm">Sign in</ButtonLink>
+          <ButtonLink href="/register" size="sm">Get started</ButtonLink>
         </div>
       </header>
 
@@ -90,7 +84,7 @@ export default async function Home() {
             paste a link, and watch delivery begin in minutes.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <ButtonLink href={user ? "/dashboard/new-order" : "/register"} size="lg">
+            <ButtonLink href="/register" size="lg">
               Start growing <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <ButtonLink href="#pricing" variant="outline" size="lg">View pricing</ButtonLink>
@@ -205,7 +199,7 @@ export default async function Home() {
             <Eyebrow>Pricing</Eyebrow>
             <h2 className="mt-5 font-display text-5xl leading-tight md:text-6xl">Pay per thousand. <span className="text-muted">Nothing hidden.</span></h2>
           </div>
-          <ButtonLink href={user ? "/dashboard/services" : "/register"} variant="outline">See every service <ArrowUpRight className="h-4 w-4" /></ButtonLink>
+          <ButtonLink href="/register" variant="outline">See every service <ArrowUpRight className="h-4 w-4" /></ButtonLink>
         </div>
         {prices.length > 0 ? (
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -251,7 +245,7 @@ export default async function Home() {
           <h2 className="font-display text-5xl leading-tight md:text-7xl">Your next post <em className="text-gold-gradient">deserves</em> an audience.</h2>
           <p className="mx-auto mt-6 max-w-xl text-muted">Create a free account in under a minute. Fund only when you're ready to order.</p>
           <div className="mt-10 flex justify-center">
-            <ButtonLink href={user ? "/dashboard/new-order" : "/register"} size="lg">Create your account <ArrowRight className="h-4 w-4" /></ButtonLink>
+            <ButtonLink href="/register" size="lg">Create your account <ArrowRight className="h-4 w-4" /></ButtonLink>
           </div>
         </div>
       </section>

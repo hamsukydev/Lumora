@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { login } from "@/app/actions/auth";
 import { Input, Label } from "@/components/ui";
 import { FormMessage, Submit } from "@/components/form";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm() {
+  const next = useSearchParams().get("next") ?? undefined;
   const [state, action] = useActionState(login, undefined);
   return (
     <form action={action} className="mt-10 space-y-5">
