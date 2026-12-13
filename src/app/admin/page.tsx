@@ -3,14 +3,17 @@ import { db, orders, users, transactions, services } from "@/db";
 import { getSettings } from "@/lib/ledger";
 import { provider } from "@/lib/provider";
 import { naira } from "@/lib/format";
-import { Card, PageHeader } from "@/components/ui";
+import { orderRows } from "@/lib/queries";
+import { OrdersTable } from "@/components/orders-table";
+import { ButtonLink, Card, Empty, PageHeader } from "@/components/ui";
 import { ActionButton, SettingsForm } from "./controls";
 
 export const metadata = { title: "Admin" };
 
 export default async function AdminHome() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  // Start of today in Lagos (UTC+1, no DST), expressed in UTC to match stored timestamps.
+  const lagosNow = new Date(Date.now() + 60 * 60 * 1000);
+  const today = new Date(Date.UTC(lagosNow.getUTCFullYear(), lagosNow.getUTCMonth(), lagosNow.getUTCDate()) - 60 * 60 * 1000);
 
   const [[rev], [revToday], [deposits], [userCount], [open], [svcCount], cfg, supplier] = await Promise.all([
     db.select({ v: sum(orders.charge) }).from(orders).where(inArray(orders.status, ["PROCESSING", "IN_PROGRESS", "COMPLETED", "PARTIAL"])),
@@ -22,6 +25,7 @@ export default async function AdminHome() {
     getSettings(),
     provider.balance().catch(() => null),
   ]);
+  const recent = await orderRows(undefined, 8);
   const [{ refunds }] = await db.select({ refunds: sql<number>`coalesce(sum(${transactions.amount}),0)`.mapWith(Number) }).from(transactions).where(eq(transactions.type, "REFUND"));
 
   const stats = [
@@ -46,6 +50,19 @@ export default async function AdminHome() {
           </Card>
         ))}
       </div>
+
+      <Card>
+        <div className="flex items-center justify-between px-6 pt-6">
+          <h2 className="font-display text-3xl">Latest orders</h2>
+          <div className="flex gap-2">
+            <ButtonLink href="/admin/payments" variant="outline" size="sm">Payments</ButtonLink>
+            <ButtonLink href="/admin/orders" variant="outline" size="sm">All orders</ButtonLink>
+          </div>
+        </div>
+        <div className="mt-4">
+          {recent.length ? <OrdersTable rows={recent} showUser /> : <Empty title="No orders yet" text="New orders show up here as soon as they're paid." />}
+        </div>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-7">
