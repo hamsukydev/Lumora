@@ -77,10 +77,8 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
 export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("group inline-flex items-center gap-2.5", className)}>
-      <span className="relative grid h-8 w-8 place-items-center rounded-full bg-gold-gradient shadow-[0_0_24px_-4px_rgba(217,183,122,0.6)]">
-        <span className="h-3 w-3 rounded-full bg-ink" />
-        <span className="absolute h-1.5 w-1.5 translate-x-[5px] -translate-y-[5px] rounded-full bg-gold-soft" />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo-mark.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-full shadow-[0_0_24px_-4px_rgba(217,183,122,0.6)] transition group-hover:scale-105" />
       <span className="font-display text-[26px] leading-none tracking-tight">Lumora</span>
     </Link>
   );
