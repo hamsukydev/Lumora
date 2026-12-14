@@ -5,6 +5,7 @@ import { provider, mapStatus } from "./provider";
 import { chargeFor, detectPlatform } from "./format";
 import { reference } from "./id";
 import { refundPayment } from "./paystack";
+import { isLowQualityService } from "./links";
 
 /* ---------------- Settings ---------------- */
 
@@ -224,9 +225,10 @@ export async function syncServices() {
       cancel: !!s.cancel,
       description: s.description ?? null,
     };
+    const insertValues = { ...values, active: !isLowQualityService(values.platform, values.name) };
     await db
       .insert(services)
-      .values(values)
+      .values(insertValues)
       .onConflictDoUpdate({
         target: services.providerServiceId,
         set: {

@@ -6,10 +6,11 @@ import { requireUser } from "@/lib/auth";
 import { initializePayment, verifyPayment } from "@/lib/paystack";
 import { createPendingOrder, cancelPendingOrder, confirmOrderPayment, OrderError } from "@/lib/ledger";
 import type { FormState } from "./auth";
+import { normalizeLink } from "@/lib/links";
 
 const orderSchema = z.object({
   serviceId: z.coerce.number().int().positive("Choose a service"),
-  link: z.string().trim().url("Paste a full link, starting with https://"),
+  link: z.string().trim().url("Paste a full link, starting with https://").transform(normalizeLink),
   quantity: z.coerce.number().int().positive("Enter a quantity"),
 });
 
